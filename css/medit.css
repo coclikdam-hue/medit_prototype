@@ -3,14 +3,14 @@
    azul noche, tarjetas blancas con sombra suave y estados en píldoras. */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --azul: #1463f3;
   --azul-2: #0b4fd1;
   --azul-claro: light-dark(#e8f0fe, #16264a);
   --noche: #0a1f44;
   --noche-2: #0f2d63;
-  --bg: light-dark(#f3f6fb, #0b1220);
-  --bg-2: light-dark(#eaf0fa, #0f1830);
+  --bg: light-dark(#edf3fc, #0b1220);
+  --bg-2: light-dark(#e3ecf9, #0f1830);
   --card: light-dark(#ffffff, #111b30);
   --ink: light-dark(#0b1630, #e8eefb);
   --ink-2: light-dark(#4a5670, #a6b3cc);
@@ -28,11 +28,11 @@
   --fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --titulos: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
 }
-:root[data-theme=light] { color-scheme: light }
-:root[data-theme=dark] { color-scheme: dark }
+/* Claro por defecto (ignora el tema del sistema); el modo oscuro se activa desde el menú de perfil. */
+:root.oscuro { color-scheme: dark }
 * { box-sizing: border-box; min-width: 0 }
 html { scroll-padding-top: 80px }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--fuente); overflow-x: clip; -webkit-font-smoothing: antialiased }
+body { margin: 0; background: radial-gradient(900px 500px at 100% 0, light-dark(#dbe8fd, #10203f), transparent 70%), radial-gradient(800px 600px at 0 100%, light-dark(#e2f0fb, #0d1a33), transparent 70%), var(--bg); background-attachment: fixed; color: var(--ink); font: 15px/1.5 var(--fuente); overflow-x: clip; -webkit-font-smoothing: antialiased }
 h1, h2, h3, h4 { font-family: var(--titulos); margin: 0; line-height: 1.15; letter-spacing: -.01em }
 h1 { font-size: clamp(26px, 3.2vw, 36px); font-weight: 800 }
 h2 { font-size: 18px; font-weight: 700 }
@@ -47,8 +47,7 @@ button, input, select, textarea { font: inherit; color: inherit }
 .scroll { overflow-x: auto }
 .oculto { display: none !important }
 .solo-oscuro { display: none !important }
-:root[data-theme=dark] .solo-oscuro { display: inline !important } :root[data-theme=dark] .solo-claro { display: none !important }
-@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .solo-oscuro { display: inline !important } :root:not([data-theme=light]) .solo-claro { display: none !important } }
+:root.oscuro .solo-oscuro { display: inline !important } :root.oscuro .solo-claro { display: none !important }
 svg.i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 
 /* ---------- Botones ---------- */
@@ -319,7 +318,7 @@ tr.click { cursor: pointer } tr.click:hover td { background: color-mix(in srgb, 
 .menu button:hover, .menu a:hover { background: var(--bg-2); text-decoration: none }
 
 /* ================= LANDING ================= */
-.landing { background: radial-gradient(1200px 600px at 80% -10%, light-dark(#dce9ff, #13254d), transparent), var(--bg) }
+.landing { background: radial-gradient(1100px 700px at 85% 0, light-dark(#cfe1ff, #13254d), transparent 70%), radial-gradient(900px 600px at 0 30%, light-dark(#e0edff, #0f1d3c), transparent 70%), radial-gradient(900px 700px at 60% 100%, light-dark(#d9ecfb, #0d1a33), transparent 70%), var(--bg); background-attachment: fixed }
 .l-nav { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--card) 88%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line) }
 .l-nav .in { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; gap: 28px; padding: 12px 24px }
 .l-nav img { height: 34px }
@@ -359,7 +358,7 @@ tr.click { cursor: pointer } tr.click:hover td { background: color-mix(in srgb, 
 .cap span { font-size: 13.5px; color: var(--ink-2); flex: 1 }
 .autonomia { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 28px; align-items: center; padding: 28px }
 .autonomia img { width: 100%; height: auto }
-.cta { margin-top: 54px; background: linear-gradient(100deg, #0a3fb5, #1463f3 55%, #2f8bff); color: #fff }
+.cta { margin-top: 54px; background: url(../assets/img/banner-cta.png) center / cover no-repeat, linear-gradient(100deg, #0a3fb5, #1463f3 55%, #2f8bff); color: #fff }
 .cta .in { max-width: 1280px; margin: 0 auto; padding: 30px 24px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap }
 .cta h2 { font-size: clamp(22px, 2.4vw, 30px); font-weight: 800; margin-right: auto }
 .cta .btn { border-color: rgb(255 255 255 / .6) }

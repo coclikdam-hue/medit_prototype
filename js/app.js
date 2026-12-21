@@ -119,7 +119,12 @@
       desplegar(e.currentTarget, '<div style="padding:8px 12px"><b>Pendientes del ecosistema</b></div>' + (p.length ? p.map(x => `<a href="#universidad-${x.inst.id}">${icon('alert')}<span><b style="display:block;font-size:13.5px">${esc(x.titulo)}</b><span class="muted small">${esc(x.inst.sigla)} · prioridad ${esc(x.prioridad.toLowerCase())}</span></span></a>`).join('') : '<p class="muted small" style="padding:8px 12px">Todo al día.</p>'));
     };
     document.getElementById('usuario').onclick = e => {
-      const m = desplegar(e.currentTarget, `<a href="#roles">${icon('users')}Mis privilegios</a><a href="#inicio">${icon('globe')}Ver sitio público</a><button data-a="reset">${icon('refresh')}Restablecer datos de demostración</button><a href="#inicio">${icon('logout')}Cerrar sesión</a>`);
+      const m = desplegar(e.currentTarget, `<a href="#roles">${icon('users')}Mis privilegios</a><a href="#inicio">${icon('globe')}Ver sitio público</a><button data-a="tema">${icon(document.documentElement.classList.contains('oscuro') ? 'sun' : 'moon')}${document.documentElement.classList.contains('oscuro') ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}</button><button data-a="reset">${icon('refresh')}Restablecer datos de demostración</button><a href="#inicio">${icon('logout')}Cerrar sesión</a>`);
+      if (m) m.querySelector('[data-a=tema]').onclick = () => {
+        const osc = document.documentElement.classList.toggle('oscuro');
+        try { localStorage.setItem('medit-tema', osc ? 'oscuro' : 'claro'); } catch (e) {}
+        m.remove(); UI.toast(osc ? 'Modo oscuro activado' : 'Modo claro activado');
+      };
       if (m) m.querySelector('[data-a=reset]').onclick = () => UI.confirmar('¿Restablecer los datos de demostración?', 'Se borran los cambios hechos en este navegador y vuelven los datos originales del prototipo.', () => { Api.restablecer(); App.rehacerShell(); UI.toast('Datos de demostración restablecidos'); }, { boton: 'Restablecer', icono: 'refresh' });
     };
   }
