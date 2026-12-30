@@ -32,7 +32,7 @@
   const nueva = () => Object.assign(copia(window.MEDIT_DATA), { __version: 1, ecosistema: 1 });
   if (!db || db.__version !== 1) db = nueva();
 
-  function persistir() { try { localStorage.setItem(CLAVE, JSON.stringify(db)); } catch (e) {} }
+  function persistir() { try { localStorage.setItem(CLAVE, JSON.stringify(db)); } catch (e) {} Ecosistema.actualizarBarra(); }
   // Datos guardados antes de conectar el ecosistema: el portal ya mostraba la nómina, así que Talento humano queda activo.
   if (!db.ecosistema) { const u = db.instituciones.find(i => i.id === 'ucund'); if (u && u.modulos.talento) u.modulos.talento.activo = true; db.ecosistema = 1; persistir(); }
 
