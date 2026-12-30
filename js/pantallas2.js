@@ -66,7 +66,7 @@ ${migas(['Universidades', 'universidades'], ['Registrar universidad'])}
         () => `${cab('finger', 'Identidad y acceso', 'Cómo inician sesión los usuarios y qué controles se exigen.')}
           <div class="form">${s('r-idp', 'Proveedor de identidad (IdP)', B.idp, O.idp, 'Federación SSO con el directorio de la institución.')}${f('r-ssoDominio', 'Dominio de inicio de sesión', B.ssoDominio || B.dominio, { ph: 'utr.edu.co' })}</div>
           <div class="pila" style="margin-top:16px">${tog('passkeys', 'Passkeys obligatorias para roles privilegiados', 'Administradores, aprobadores y emisión de registros EPC. No se puede desactivar.', true)}${tog('abac', 'Permisos por contexto (ABAC)', 'Restringe por facultad, programa, curso y periodo además del rol.')}
-          <div class="opcion" style="cursor:default"><span class="tile sm violet">${icon('lock')}</span><div><b>TLS 1.3 híbrido post-cuántico</b><span>Intercambio de llaves X25519MLKEM768 activo por defecto en todas las conexiones.</span></div>${pill('Activo', 'verde')}</div></div>`,
+          <div class="opcion" style="cursor:default"><span class="tile sm violet">${icon('lock')}</span><div><b>TLS 1.3 híbrido post-cuántico</b><span>Intercambio de llaves X25519MLKEM768 activo por defecto, y mTLS entre servicios internos.</span></div>${pill('Activo', 'verde')}</div><div class="opcion" style="cursor:default"><span class="tile sm amber">${icon('key')}</span><div><b>Cifrado de datos sensibles por campo</b><span>Documento, salud, notas disciplinarias y datos financieros se cifran con la KEK de la institución.</span></div>${pill('Activo', 'verde')}</div></div>`,
         () => `${cab('db', 'Datos e infraestructura', 'Dónde viven los datos de la institución y cómo se protegen.')}
           <span class="etq">Nivel de aislamiento</span><div class="grid g3" style="margin:8px 0 18px">${O.nivelesDatos.map(n => `<label class="opcion ${B.nivel === n.id ? 'on' : ''}"><input type="radio" name="nivel" data-nivel="${n.id}" ${B.nivel === n.id ? 'checked' : ''}><div><b>${n.titulo}</b><span>${esc(n.perfil)}</span></div></label>`).join('')}</div>
           <p class="muted small" style="margin:-8px 0 16px">${esc(O.nivelesDatos.find(n => n.id === B.nivel).detalle)}</p>
@@ -322,9 +322,9 @@ ${migas(['Configuración', 'datos'], ['Datos e infraestructura'])}
 </div>
 <div class="card"><h2 style="margin-bottom:4px">Cómo se protege</h2><p class="muted small" style="margin-bottom:14px">Capas del data plane de ${esc(inst.sigla)}</p>
   <div class="mapa">
-    <div class="capa"><b>Aplicación</b><div class="nodos"><span class="nodo">${icon('lock')}TLS 1.3 + ML-KEM</span><span class="nodo">${icon('finger')}Passkeys</span></div></div>
+    <div class="capa"><b>Aplicación</b><div class="nodos"><span class="nodo">${icon('lock')}TLS 1.3 + ML-KEM</span><span class="nodo">${icon('server')}mTLS interno</span><span class="nodo">${icon('finger')}Passkeys</span><span class="nodo">${icon('shieldok')}JWE en mensajes sensibles</span></div></div>
     <div class="capa"><b>Datos · ${esc(d.nivel)}</b><div class="nodos"><span class="nodo on">${icon('db')}${esc(d.motor)}</span><span class="nodo">${icon('cloud')}${esc(d.almacenamiento)}</span><span class="nodo">${icon('layers')}${esc(d.vectorStore)}</span></div></div>
-    <div class="capa"><b>Cifrado</b><div class="nodos"><span class="nodo">${icon('key')}DEK por expediente</span><span class="nodo on">${icon('lock')}KEK ${esc(d.llave.alias)}</span><span class="nodo">${icon('server')}${esc(d.llave.hsm)}</span></div></div>
+    <div class="capa"><b>Cifrado</b><div class="nodos"><span class="nodo">${icon('key')}Cifrado por campo</span><span class="nodo">${icon('key')}DEK por expediente</span><span class="nodo on">${icon('lock')}KEK ${esc(d.llave.alias)}</span><span class="nodo">${icon('server')}${esc(d.llave.hsm)}</span></div></div>
     <div class="capa"><b>Residencia</b><div class="nodos"><span class="nodo">${icon('globe')}${esc(d.residencia)}</span><span class="nodo">${icon('cloud')}${esc(d.despliegue)}</span></div></div>
   </div>
   <p class="muted small" style="margin-top:12px">La KEK nunca sale del HSM. Las llaves de datos (DEK) se cifran con ella y se pueden revocar por institución.</p></div>`;
@@ -377,6 +377,25 @@ ${migas(['Configuración', 'integraciones'], ['Integraciones'])}
   };
 
   // ============================== SEGURIDAD ==============================
+  // Tres capas de cifrado: tránsito (TLS 1.3 híbrido + mTLS), campo (KEK por institución) y JWE.
+  function cifradoHTML() {
+    const C = Api.cifrado(); if (!C) return '';
+    const [t, c, j] = C.capas;
+    return `
+<div class="card" style="margin-top:16px">
+  <div class="card-h"><div><h2>Cifrado de origen a destino</h2><p>Tres capas que se suman. Solo se cifran por campo los datos sensibles, así el costo de rendimiento es bajo.</p></div>${pill('3 capas activas', 'verde')}</div>
+  <div class="grid g3">${C.capas.map((x, k) => `<div class="card" style="box-shadow:none;padding:16px"><div class="fila"><span class="tile ${x.tono}">${icon(x.icono)}</span><div><span class="muted small">Capa ${k + 1}</span><h3>${esc(x.titulo)}</h3></div></div><p class="muted small" style="margin-top:10px">${esc(x.detalle)}</p></div>`).join('')}</div>
+  <h3 style="margin:20px 0 10px">Capa 1 · Recorrido de una petición</h3>
+  <div class="fila wrap" style="gap:6px">${t.tramos.map((x, k) => `<span class="nodo ${k === 0 || k === t.tramos.length - 1 ? 'on' : ''}">${icon(k === t.tramos.length - 1 ? 'db' : k === 0 ? 'globe' : 'server')}${esc(x)}</span>${k < t.tramos.length - 1 ? `<span class="pill sin violeta small">${icon('lock')}${k === 0 ? 'TLS 1.3 + ML-KEM' : 'mTLS'}</span>` : ''}`).join('')}</div>
+  <div class="grid g2" style="margin-top:20px">
+    <div><h3 style="margin-bottom:10px">Capa 2 · Campos cifrados en la aplicación</h3>
+      <div class="scroll"><table class="stack"><thead><tr><th>Campo</th><th>Módulo dueño</th><th>Búsqueda</th></tr></thead><tbody>${C.camposSensibles.map(f => `<tr><td class="primera"><b>${esc(f.campo)}</b><br><span class="muted small">${esc(f.algoritmo)}</span></td><td>${esc(f.modulo)}</td><td class="muted small">${esc(f.busqueda)}</td></tr>`).join('')}</tbody></table></div>
+      <p class="muted small" style="margin-top:8px">Cada valor se cifra con una llave de datos (DEK) que a su vez se cifra con la KEK de la institución, guardada en su HSM.</p></div>
+    <div><h3 style="margin-bottom:10px">Capa 3 · Mensajes JWE de punta a punta</h3>
+      <div class="lista">${C.usosJWE.map(u => `<div><span class="tile sm teal">${icon('shieldok')}</span><div class="tx"><b>${esc(u.caso)}</b><span>${esc(u.origen)} → ${esc(u.destino)} · firmado y cifrado, solo lo abre el destino</span></div></div>`).join('')}</div></div>
+  </div>
+</div>`;
+  }
   P.seguridad = {
     titulo: 'Seguridad',
     render() {
@@ -387,13 +406,14 @@ ${migas(['Gobierno', 'seguridad'], ['Seguridad'])}
 <div class="cabecera"><div><h1>Seguridad</h1><p>Postura de seguridad del ecosistema y de cada institución.</p></div></div>
 <div class="grid g4">
   <div class="card cap"><span class="tile blue">${icon('finger')}</span><b>Passkeys</b><span>Obligatorias para roles privilegiados, aprobadores y el Centro de Control. Sin contraseñas para administradores.</span>${pill(prom + ' % de adopción', prom >= 80 ? 'verde' : 'ambar')}</div>
-  <div class="card cap"><span class="tile violet">${icon('lock')}</span><b>TLS 1.3 híbrido post-cuántico</b><span>Intercambio de llaves X25519MLKEM768 en todas las conexiones externas e internas.</span>${pill('Activo en todo el ecosistema', 'verde')}</div>
+  <div class="card cap"><span class="tile violet">${icon('lock')}</span><b>TLS 1.3 híbrido + mTLS</b><span>X25519MLKEM768 hacia afuera y mTLS entre servicios internos.</span>${pill('Activo en todo el ecosistema', 'verde')}</div>
   <div class="card cap"><span class="tile amber">${icon('key')}</span><b>KEK por institución en HSM</b><span>Una llave maestra propia por institución; la llave nunca sale del HSM.</span>${pill(I.length + ' de ' + I.length + ' instituciones', 'verde')}</div>
   <div class="card cap"><span class="tile teal">${icon('shieldok')}</span><b>Confianza cero</b><span>RBAC + ABAC por institución, facultad, programa y periodo; mínimo privilegio por servicio.</span>${pill('Activo', 'verde')}</div>
 </div>
+${cifradoHTML()}
 <div class="card" style="margin-top:16px"><div class="card-h"><div><h2>Postura por institución</h2><p>Porcentaje de cuentas privilegiadas con passkey registrada.</p></div></div>
-  <table class="stack"><thead><tr><th>Institución</th><th>Inicio de sesión</th><th>Passkeys de administradores</th><th>Transporte</th><th>Llave</th></tr></thead><tbody>
-  ${I.map(i => `<tr><td class="primera"><div class="inst">${escudo(i)}<a href="#universidad-${esc(i.id)}">${esc(i.nombre)}</a></div></td><td>${esc(i.seguridad.sso)}</td><td style="min-width:180px"><div class="fila small"><div class="barra ${i.seguridad.passkeysAdmins >= 80 ? '' : 'ambar'}" style="flex:1"><i style="width:${i.seguridad.passkeysAdmins}%"></i></div><b>${i.seguridad.passkeysAdmins} %</b></div></td><td>${pill('TLS 1.3 + ML-KEM', 'verde')}</td><td>${esc(i.datos.llave.hsm)}</td></tr>`).join('')}
+  <table class="stack"><thead><tr><th>Institución</th><th>Inicio de sesión</th><th>Passkeys de administradores</th><th>Transporte</th><th>Cifrado por campo</th><th>Llave</th></tr></thead><tbody>
+  ${I.map(i => `<tr><td class="primera"><div class="inst">${escudo(i)}<a href="#universidad-${esc(i.id)}">${esc(i.nombre)}</a></div></td><td>${esc(i.seguridad.sso)}</td><td style="min-width:180px"><div class="fila small"><div class="barra ${i.seguridad.passkeysAdmins >= 80 ? '' : 'ambar'}" style="flex:1"><i style="width:${i.seguridad.passkeysAdmins}%"></i></div><b>${i.seguridad.passkeysAdmins} %</b></div></td><td>${pill('TLS 1.3 + mTLS', 'verde')}</td><td>${pill('Activo', 'verde')}</td><td>${esc(i.datos.llave.hsm)}</td></tr>`).join('')}
   </tbody></table></div>
 <div class="grid g2" style="margin-top:16px">
   <div class="card"><h2 style="margin-bottom:12px">Pendientes de seguridad</h2><div class="lista">${I.flatMap(i => i.pendientes.filter(p => p.ruta === 'seguridad').map(p => `<a href="#universidad-${esc(i.id)}" style="color:inherit;text-decoration:none">${escudo(i)}<div class="tx"><b>${esc(p.titulo)}</b><span>${esc(p.detalle)}</span></div>${pill(p.prioridad)}</a>`)).join('') || '<p class="muted">Sin pendientes.</p>'}</div></div>

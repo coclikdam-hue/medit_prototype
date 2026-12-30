@@ -207,8 +207,8 @@
   <p class="sub">Controles que se configuran por institución y quedan registrados en auditoría.</p>
   <div class="grid g4">
     <div class="card cap"><span class="tile blue">${icon('finger')}</span><b>Passkeys</b><span>Obligatorias para roles privilegiados, aprobadores y el Centro de Control.</span></div>
-    <div class="card cap"><span class="tile violet">${icon('lock')}</span><b>TLS 1.3 híbrido post-cuántico</b><span>Intercambio de llaves X25519 + ML-KEM para proteger hoy lo que debe seguir privado mañana.</span></div>
-    <div class="card cap"><span class="tile amber">${icon('key')}</span><b>KEK por institución en HSM</b><span>Cada universidad cifra sus datos con su propia llave maestra, guardada en un HSM.</span></div>
+    <div class="card cap"><span class="tile violet">${icon('lock')}</span><b>Cifrado de origen a destino</b><span>TLS 1.3 híbrido post-cuántico hacia afuera, mTLS entre servicios y JWE para los mensajes sensibles.</span></div>
+    <div class="card cap"><span class="tile amber">${icon('key')}</span><b>Datos sensibles cifrados por campo</b><span>Documentos, salud, notas disciplinarias y datos financieros se cifran con la llave propia de cada universidad, guardada en un HSM.</span></div>
     <div class="card cap"><span class="tile teal">${icon('link')}</span><b>Registros verificables</b><span>Hashes, firmas y sellado de tiempo para que actas y credenciales se puedan verificar.</span></div>
   </div>
 </section>

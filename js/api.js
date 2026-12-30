@@ -63,6 +63,7 @@
     auditoria: () => db.auditoria,
     series: () => db.series,
     opciones: () => db.opciones,
+    cifrado: () => db.cifrado || window.MEDIT_DATA.cifrado,
 
     guardarModulos(id, modulos) {
       const inst = this.institucion(id); inst.modulos = modulos;

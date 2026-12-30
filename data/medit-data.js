@@ -405,6 +405,30 @@ window.MEDIT_DATA = {
     "tokensDiarios": [0.9, 1.1, 1.0, 1.3, 1.5, 1.2, 1.6, 1.8, 1.7, 1.9, 2.1, 2.0, 2.3, 2.4]
   },
 
+  "cifrado": {
+    "capas": [
+      { "id": "transito", "titulo": "En tránsito, de origen a destino", "icono": "lock", "tono": "violet",
+        "detalle": "TLS 1.3 híbrido post-cuántico (X25519MLKEM768) en todos los tramos, y mTLS entre Gateway, BFF y módulos. Nada viaja en claro, ni dentro de la red interna.",
+        "tramos": ["Navegador o app", "Gateway", "BFF", "Módulo", "Base de datos"] },
+      { "id": "campo", "titulo": "Cifrado a nivel de campo", "icono": "key", "tono": "amber",
+        "detalle": "Los datos sensibles se cifran en la aplicación antes de guardarse, con llaves de datos protegidas por la KEK de la institución en su HSM. Ni un administrador de base de datos ni un respaldo robado pueden leerlos." },
+      { "id": "jwe", "titulo": "Mensajes cifrados de punta a punta (JWE)", "icono": "shieldok", "tono": "teal",
+        "detalle": "El cuerpo del mensaje va firmado y cifrado para que solo lo abra el módulo destino. Se usa en casos puntuales." }
+    ],
+    "camposSensibles": [
+      { "campo": "Documento de identidad", "modulo": "Seguridad e identidad", "algoritmo": "AES-256-GCM", "busqueda": "Índice ciego (HMAC)" },
+      { "campo": "Datos de salud y bienestar", "modulo": "Bienestar universitario", "algoritmo": "AES-256-GCM", "busqueda": "Sin búsqueda" },
+      { "campo": "Notas disciplinarias", "modulo": "Servicios académicos", "algoritmo": "AES-256-GCM", "busqueda": "Sin búsqueda" },
+      { "campo": "Datos financieros y bancarios", "modulo": "Financiero y pagos", "algoritmo": "AES-256-GCM", "busqueda": "Índice ciego (HMAC)" },
+      { "campo": "Evidencias con datos personales", "modulo": "CMA 3.0", "algoritmo": "AES-256-GCM por expediente", "busqueda": "Sin búsqueda" }
+    ],
+    "usosJWE": [
+      { "caso": "Credenciales de IA hacia la bóveda", "origen": "Centro de Control", "destino": "Bóveda de secretos" },
+      { "caso": "Datos enviados a sistemas de terceros", "origen": "Integraciones", "destino": "Sistema externo" },
+      { "caso": "Evidencias con datos personales", "origen": "CMA 3.0", "destino": "EPC" }
+    ]
+  },
+
   "opciones": {
     "paises": ["Colombia", "México", "Perú", "Ecuador", "Chile", "España"],
     "nivelesDatos": [
