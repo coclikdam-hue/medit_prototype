@@ -7,6 +7,7 @@
   const NAV = [
     { sec: 'Ecosistema' },
     { id: 'resumen', t: 'Resumen', i: 'home' },
+    { id: 'ecosistema', t: 'Ecosistema en vivo', i: 'link' },
     { id: 'universidades', t: 'Universidades', i: 'bank' },
     { id: 'catalogo', t: 'Catálogo de módulos', i: 'grid' },
     { sec: 'Configuración' },
@@ -71,6 +72,18 @@
     document.title = (p.titulo ? (typeof p.titulo === 'function' ? p.titulo(r.param) : p.titulo) + ' · ' : '') + 'MEDIT Centro de Control';
     window.scrollTo(0, 0);
   }
+  // Cuando otro sitio del ecosistema registra algo, la pantalla abierta se pone al día sin perder el lugar ni los filtros.
+  function refrescar(que) {
+    if (que.includes('medit') || que.includes('todo')) Api.recargar();
+    if (!['resumen', 'ecosistema', 'universidad', 'auditoria'].includes(ruta().nombre) || document.querySelector('.velo')) return;
+    const y = window.scrollY, activo = document.activeElement && document.activeElement.id, filtros = [...document.querySelectorAll('#vista [id^="a-"]')].filter(x => 'value' in x && x.tagName !== 'BUTTON').map(x => [x.id, x.value]);
+    render();
+    filtros.forEach(([id, valor]) => { const x = document.getElementById(id); if (x) x.value = valor; });
+    if (filtros.length) document.getElementById(filtros[0][0]).dispatchEvent(new Event('input'));
+    if (activo && document.getElementById(activo)) document.getElementById(activo).focus({ preventScroll: true });
+    window.scrollTo(0, y);
+  }
+  Ecosistema.alCambiar(refrescar);
   window.App = { render, rehacerShell() { const a = document.getElementById('app'); if (a) a.remove(); render(); } };
 
   function montarShell() {

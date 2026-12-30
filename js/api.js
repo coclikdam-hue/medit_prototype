@@ -29,12 +29,26 @@
   const copia = o => JSON.parse(JSON.stringify(o));
   let db;
   try { db = JSON.parse(localStorage.getItem(CLAVE)) || null; } catch (e) { db = null; }
-  if (!db || db.__version !== 1) { db = copia(window.MEDIT_DATA); db.__version = 1; }
+  const nueva = () => Object.assign(copia(window.MEDIT_DATA), { __version: 1, ecosistema: 1 });
+  if (!db || db.__version !== 1) db = nueva();
 
   function persistir() { try { localStorage.setItem(CLAVE, JSON.stringify(db)); } catch (e) {} }
+  // Datos guardados antes de conectar el ecosistema: el portal ya mostraba la nómina, así que Talento humano queda activo.
+  if (!db.ecosistema) { const u = db.instituciones.find(i => i.id === 'ucund'); if (u && u.modulos.talento) u.modulos.talento.activo = true; db.ecosistema = 1; persistir(); }
+
   function bitacora(accion, tipo, institucion) {
     const hex = () => Math.random().toString(16).slice(2, 6);
-    db.auditoria.unshift({ fecha: 'Ahora', actor: db.meta.usuarioActual.nombre, institucion: institucion || '', accion, tipo, sello: 'EPC ' + hex() + '…' + hex() });
+    db.auditoria.unshift({ t: new Date().toISOString(), fecha: 'Ahora', actor: db.meta.usuarioActual.nombre, institucion: institucion || '', accion, tipo, sello: 'EPC ' + hex() + '…' + hex() });
+  }
+
+  // Bitácora única: lo que se hace aquí más lo que registran el portal, CMA 3.0 y el verificador.
+  function cuando(t) {
+    const d = new Date(t), h = d.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', hour12: false });
+    return Date.now() - d < 60000 ? 'Ahora' : d.toDateString() === new Date().toDateString() ? 'Hoy, ' + h : d.getDate() + ' ' + 'ene feb mar abr may jun jul ago sep oct nov dic'.split(' ')[d.getMonth()] + ', ' + h;
+  }
+  function bitacoraUnica() {
+    const conHora = [...Ecosistema.eventos(), ...db.auditoria.filter(a => a.t)].sort((a, b) => b.t.localeCompare(a.t)).map(a => ({ ...a, fecha: cuando(a.t) }));
+    return conHora.concat(db.auditoria.filter(a => !a.t));
   }
 
   // Ejemplo de cómo sería una llamada real (no se usa en modo local).
@@ -60,14 +74,17 @@
     roles: () => db.roles,
     privilegios: () => db.privilegios,
     matriz: () => db.matrizPrivilegios,
-    auditoria: () => db.auditoria,
+    auditoria: bitacoraUnica,
     series: () => db.series,
     opciones: () => db.opciones,
     cifrado: () => db.cifrado || window.MEDIT_DATA.cifrado,
 
     guardarModulos(id, modulos) {
-      const inst = this.institucion(id); inst.modulos = modulos;
-      bitacora('Actualizó la configuración de módulos', 'Módulos', id); persistir();
+      const inst = this.institucion(id), antes = inst.modulos; inst.modulos = modulos;
+      const cambios = Object.keys(modulos).filter(m => !!modulos[m].activo !== !!(antes[m] && antes[m].activo));
+      cambios.forEach(m => bitacora((modulos[m].activo ? 'Activó' : 'Desactivó') + ' el módulo ' + this.modulo(m).nombre, 'Módulos', id));
+      if (!cambios.length) bitacora('Actualizó la configuración de módulos', 'Módulos', id);
+      persistir();
     },
     guardarModelo(id, modelo) {
       const inst = this.institucion(id);
@@ -115,6 +132,8 @@
       db.instituciones.push(nueva);
       bitacora('Registró la institución ' + nueva.nombre, 'Instituciones', nueva.id); persistir(); return nueva;
     },
-    restablecer() { try { localStorage.removeItem(CLAVE); } catch (e) {} db = copia(window.MEDIT_DATA); db.__version = 1; }
+    restablecer() { try { localStorage.removeItem(CLAVE); } catch (e) {} db = nueva(); },
+    // Vuelve a leer lo guardado cuando otra pestaña lo cambió.
+    recargar() { try { const g = JSON.parse(localStorage.getItem(CLAVE)); db = g && g.__version === 1 ? g : nueva(); } catch (e) {} }
   };
 })();

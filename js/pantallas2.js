@@ -429,21 +429,22 @@ ${cifradoHTML()}
       const tipos = [...new Set(Api.auditoria().map(a => a.tipo))];
       return `
 ${migas(['Gobierno', 'auditoria'], ['Auditoría'])}
-<div class="cabecera"><div><h1>Auditoría</h1><p>Bitácora inmutable de acciones administrativas. Cada registro lleva su sello EPC.</p></div><button class="btn" id="a-copiar">${icon('copy')}Copiar como CSV</button></div>
+<div class="cabecera"><div><h1>Auditoría</h1><p>Bitácora inmutable de lo que pasa en MEDIT, el portal, CMA 3.0 y el verificador. Cada registro lleva su sello EPC.</p></div><button class="btn" id="a-copiar">${icon('copy')}Copiar como CSV</button></div>
 <div class="card"><div class="fila wrap" style="margin-bottom:14px">
   <div class="buscar" style="max-width:none;flex:2 1 220px">${icon('search')}<input id="a-q" type="search" placeholder="Buscar en la bitácora…" style="padding-right:12px" aria-label="Buscar en la bitácora"></div>
   <select id="a-tipo" class="control" style="flex:1 1 160px;width:auto" aria-label="Tipo"><option value="">Todos los tipos</option>${tipos.map(t => `<option>${esc(t)}</option>`).join('')}</select>
+  <select id="a-origen" class="control" style="flex:1 1 160px;width:auto" aria-label="Origen"><option value="">Todos los orígenes</option>${Object.entries(Ecosistema.SITIOS).map(([k, s]) => `<option value="${k}">${esc(s.corto)}</option>`).join('')}</select>
   ${selectorInst('a-inst', '', true).replace('min-width:240px', 'min-width:0;flex:1 1 200px')}
 </div><div id="a-tabla"></div></div>`;
     },
     montar(v) {
       let filas = [];
       const pintar = () => {
-        const q = v.querySelector('#a-q').value.trim().toLowerCase(), t = v.querySelector('#a-tipo').value, ins = v.querySelector('#a-inst').value;
-        filas = Api.auditoria().filter(a => (!t || a.tipo === t) && (!ins || a.institucion === ins) && (!q || (a.accion + a.actor + a.sello).toLowerCase().includes(q)));
-        v.querySelector('#a-tabla').innerHTML = `<table class="stack"><thead><tr><th>Fecha</th><th>Acción</th><th>Actor</th><th>Institución</th><th>Tipo</th><th>Sello</th></tr></thead><tbody>${filas.map(a => `<tr><td class="primera"><b>${esc(a.fecha)}</b></td><td>${esc(a.accion)}</td><td>${esc(a.actor)}</td><td>${esc((Api.institucion(a.institucion) || {}).sigla || 'Ecosistema')}</td><td>${pill(a.tipo, 'sin')}</td><td><code class="small">${esc(a.sello)}</code></td></tr>`).join('') || '<tr><td colspan="6" class="muted" style="text-align:center;padding:24px">Sin registros.</td></tr>'}</tbody></table><p class="muted small" style="margin-top:10px">${filas.length} registros</p>`;
+        const q = v.querySelector('#a-q').value.trim().toLowerCase(), t = v.querySelector('#a-tipo').value, ins = v.querySelector('#a-inst').value, ori = v.querySelector('#a-origen').value;
+        filas = Api.auditoria().filter(a => (!t || a.tipo === t) && (!ins || a.institucion === ins) && (!ori || (a.sitio || 'medit') === ori) && (!q || (a.accion + a.actor + a.sello).toLowerCase().includes(q)));
+        v.querySelector('#a-tabla').innerHTML = `<table class="stack"><thead><tr><th>Fecha</th><th>Acción</th><th>Actor</th><th>Institución</th><th>Tipo</th><th>Sello</th></tr></thead><tbody>${filas.map(a => `<tr><td class="primera"><b>${esc(a.fecha)}</b></td><td>${esc(a.accion)}${a.sitio ? `<br><span class="muted small">Desde ${esc(Ecosistema.SITIOS[a.sitio].nombre)}</span>` : ''}</td><td>${esc(a.actor)}</td><td>${esc((Api.institucion(a.institucion) || {}).sigla || 'Ecosistema')}</td><td>${pill(a.tipo, 'sin')}</td><td><code class="small">${esc(a.sello)}</code></td></tr>`).join('') || '<tr><td colspan="6" class="muted" style="text-align:center;padding:24px">Sin registros.</td></tr>'}</tbody></table><p class="muted small" style="margin-top:10px">${filas.length} registros</p>`;
       };
-      ['#a-q', '#a-tipo', '#a-inst'].forEach(s => v.querySelector(s).addEventListener('input', pintar));
+      ['#a-q', '#a-tipo', '#a-origen', '#a-inst'].forEach(s => v.querySelector(s).addEventListener('input', pintar));
       v.querySelector('#a-copiar').onclick = async () => {
         const csv = ['Fecha,Acción,Actor,Institución,Tipo,Sello'].concat(filas.map(a => [a.fecha, a.accion, a.actor, a.institucion, a.tipo, a.sello].map(x => '"' + String(x).replace(/"/g, '""') + '"').join(','))).join('\n');
         try { await navigator.clipboard.writeText(csv); toast(filas.length + ' registros copiados'); } catch (e) { toast('No se pudo copiar en este navegador'); }

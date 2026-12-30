@@ -144,7 +144,7 @@ ${pieVista()}`;
   function menuInst(boton, inst) {
     document.querySelectorAll('.menu').forEach(m => m.remove());
     const m = document.createElement('div'); m.className = 'menu';
-    m.innerHTML = `<a href="#universidad-${esc(inst.id)}">${icon('eye')}Ver detalle</a><a href="#modulos-${esc(inst.id)}">${icon('grid')}Configurar módulos</a><a href="#modelo-${esc(inst.id)}">${icon('model')}Modelo educativo</a><a href="#datos-${esc(inst.id)}">${icon('db')}Datos e infraestructura</a><button data-x="estado">${icon(inst.estado === 'Suspendida' ? 'play' : 'lock')}${inst.estado === 'Suspendida' ? 'Reactivar' : 'Suspender'} institución</button>`;
+    m.innerHTML = `<a href="#universidad-${esc(inst.id)}">${icon('eye')}Ver detalle</a>${inst.id === 'ucund' ? `<a href="${esc(Ecosistema.url('portal'))}">${icon('globe')}Abrir portal</a>` : ''}<a href="#modulos-${esc(inst.id)}">${icon('grid')}Configurar módulos</a><a href="#modelo-${esc(inst.id)}">${icon('model')}Modelo educativo</a><a href="#datos-${esc(inst.id)}">${icon('db')}Datos e infraestructura</a><button data-x="estado">${icon(inst.estado === 'Suspendida' ? 'play' : 'lock')}${inst.estado === 'Suspendida' ? 'Reactivar' : 'Suspender'} institución</button>`;
     boton.parentElement.style.position = 'relative'; boton.parentElement.appendChild(m);
     m.style.top = '44px';
     m.querySelector('[data-x=estado]').onclick = () => suspender(inst);
@@ -168,7 +168,7 @@ ${pieVista()}`;
 ${migas(['Universidades', 'universidades'], [i.nombre])}
 <div class="cabecera">
   <div class="fila" style="gap:16px;align-items:center">${i.logo ? `<img src="${esc(i.logo)}" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:16px;background:#fff;border:1px solid var(--line)">` : escudo(i, 'lg')}<div><div class="fila wrap" style="gap:10px"><h1>${esc(i.nombre)}</h1>${pill(i.estado)}</div><p style="margin-top:4px">${esc(i.codigo)} · ${esc(i.dominio)} · Institución ${esc(i.tipo.toLowerCase())}</p></div></div>
-  <div class="fila wrap"><button class="btn" id="btn-estado">${icon(i.estado === 'Suspendida' ? 'play' : 'lock')}${i.estado === 'Suspendida' ? 'Reactivar' : 'Suspender'}</button><a class="btn pri" href="#modulos-${esc(i.id)}">${icon('settings')}Configurar módulos</a></div>
+  <div class="fila wrap">${i.id === 'ucund' ? `<a class="btn" href="${esc(Ecosistema.url('portal'))}">${icon('globe')}Abrir portal</a>` : ''}<button class="btn" id="btn-estado">${icon(i.estado === 'Suspendida' ? 'play' : 'lock')}${i.estado === 'Suspendida' ? 'Reactivar' : 'Suspender'}</button><a class="btn pri" href="#modulos-${esc(i.id)}">${icon('settings')}Configurar módulos</a></div>
 </div>
 <div class="grid g4 kpis">
   ${kpi({ titulo: 'Usuarios activos', valor: num(i.metricas.usuarios), tono: 'blue', icono: 'users', pill: i.metricas.variacionUsuarios ? pill('+' + i.metricas.variacionUsuarios + ' % este mes', 'verde') : pill('Sin usuarios aún', ''), serie: [3, 4, 4, 5, 6, 6, 7] })}
@@ -227,7 +227,7 @@ ${migas(['Universidades', 'universidades'], [i.nombre, 'universidad-' + i.id], [
 </div>
 <div class="fila wrap entre" style="margin-bottom:12px"><h2>Módulos de negocio</h2><div class="chips" id="filtros"></div></div>
 <div class="lado"><div class="grid g2" id="mods"></div><div class="card" id="deps" style="position:sticky;top:90px"></div></div>
-<div class="aviso" style="margin-top:16px">${icon('alert')}<span>Desactivar un módulo no elimina datos y siempre pide confirmación. Los cambios quedan en auditoría.</span></div>`;
+<div class="aviso" style="margin-top:16px">${icon('alert')}<span>Desactivar un módulo no elimina datos y siempre pide confirmación. Los cambios quedan en auditoría.${i.id === 'ucund' ? ` En esta demostración también se reflejan en el <a href="${esc(Ecosistema.url('portal'))}">Portal Institucional</a> y en CMA 3.0.` : ''}</span></div>`;
     },
     montar(v, id) {
       const i = Api.institucion(id); if (!i) return;

@@ -120,7 +120,7 @@ window.MEDIT_DATA = {
         "alta-calidad": { "activo": true, "modo": "Tercero integrado", "sistemaActual": "SIGC y SIAC" },
         "admisiones": { "activo": true, "modo": "Tercero integrado", "sistemaActual": "Sistema académico actual" },
         "financiero": { "activo": true, "modo": "Tercero integrado", "sistemaActual": "ERP administrativo-financiero" },
-        "talento": { "activo": false, "modo": "Tercero integrado", "sistemaActual": "Sistema de nómina actual" },
+        "talento": { "activo": true, "modo": "Tercero integrado", "sistemaActual": "Sistema de nómina actual" },
         "servicios-academicos": { "activo": true, "modo": "En paralelo", "sistemaActual": "CMA 1.9 y 2.0" },
         "bienestar": { "activo": false, "modo": "Tercero integrado" },
         "investigacion": { "activo": false, "modo": "Tercero integrado" }
