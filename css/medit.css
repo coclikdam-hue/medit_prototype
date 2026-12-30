@@ -113,6 +113,8 @@ svg.i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none;
 .kpi svg.spark { position: absolute; right: 14px; bottom: 14px; width: 86px; height: 32px }
 
 /* ---------- Estructura de la app ---------- */
+/* El Centro de Control no muestra el menú común: a las otras plataformas se llega por «Ecosistema en vivo». */
+#eco-barra { display: none }
 .app { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh }
 .side { background: linear-gradient(180deg, var(--noche-2), var(--noche) 60%); color: #dbe6ff; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 20px 14px; z-index: 40 }
 .side .marca { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; border-bottom: 1px solid rgb(255 255 255 / .12); margin-bottom: 14px; color: #fff }
