@@ -36,7 +36,7 @@
     return `
 <div class="app" id="app">
   <aside class="side" aria-label="Menú principal">
-    <a class="marca" href="#resumen" style="text-decoration:none"><img src="assets/img/logo-medit-marca.png" alt=""><div><b>MEDIT</b><span>Centro de Control</span></div></a>
+    <a class="marca" href="#inicio" aria-label="MEDIT, ir al inicio" style="text-decoration:none"><img src="assets/img/logo-medit-marca.png" alt=""><div><b>MEDIT</b><span>Centro de Control</span></div></a>
     <nav>${NAV.map(n => n.sec ? `<div class="sec-t">${n.sec}</div>` : `<a href="#${n.id}" class="${n.id === activa ? 'on' : ''}">${icon(n.i)}<span>${n.t}</span></a>`).join('')}</nav>
     <div class="pie"><b>Ecosistema conectado</b><div class="fila" style="gap:8px;margin:6px 0 10px"><span class="dot"></span><span>Servicios de plataforma operativos</span></div><span style="color:#7f97c8">${esc(meta.version)}</span></div>
   </aside>
@@ -58,7 +58,7 @@
   function render() {
     const r = ruta();
     document.body.classList.toggle('landing', r.nombre === 'inicio');
-    if (r.nombre === 'inicio') { raiz.innerHTML = landing(); montarLanding(); window.scrollTo(0, 0); return; }
+    if (r.nombre === 'inicio') { document.title = 'MEDIT Centro de Control'; raiz.innerHTML = landing(); montarLanding(); window.scrollTo(0, 0); return; }
     const p = Pantallas[r.nombre] || Pantallas.resumen;
     const activa = PADRE[r.nombre] || r.nombre;
     if (!document.getElementById('app')) { raiz.innerHTML = shell(activa); montarShell(); }
@@ -236,7 +236,7 @@
 </main>
 
 <section class="cta"><div class="in"><h2>Construyamos la evolución digital de la educación.</h2><a class="btn blanco" href="#resumen">Acceder a MEDIT ${icon('arrow')}</a><a class="btn borde" href="#registro">${icon('plus')}Registrar una institución</a></div></section>
-<footer class="l-pie"><div class="in"><img src="assets/img/logo-medit-h-blanco.png" alt="MEDIT"><span>Ecosistema Digital Inteligente para la Educación Transmoderna · Prototipo navegable, datos ilustrativos.</span></div></footer>`;
+<footer class="l-pie"><div class="in"><a href="#inicio"><img src="assets/img/logo-medit-h-blanco.png" alt="MEDIT, ir al inicio"></a><span>Ecosistema Digital Inteligente para la Educación Transmoderna · Prototipo navegable, datos ilustrativos.</span></div></footer>`;
   }
   function montarLanding() {
     document.querySelectorAll('[data-ir]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const t = document.getElementById(a.dataset.ir); if (t) t.scrollIntoView({ behavior: 'smooth' }); }));
